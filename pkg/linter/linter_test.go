@@ -234,6 +234,18 @@ func TestLinters(t *testing.T) {
 		linter:  "usrmerge",
 		pass:    true,
 	}, {
+		dirFunc: mkfile(t, "usr/lib64/sa/sadc"),
+		linter:  "usrmerge",
+		pass:    true,
+	}, {
+		dirFunc: mkfile(t, "usr/lib64/sa/sadc"),
+		linter:  "usrlib64",
+		pass:    false,
+	}, {
+		dirFunc: mkfile(t, "usr/lib/sa/sadc"),
+		linter:  "usrlib64",
+		pass:    true,
+	}, {
 		dirFunc: func() string {
 			d := t.TempDir()
 			assert.NoError(t, os.MkdirAll(filepath.Join(d, filepath.Dir("/sbin")), 0o700))

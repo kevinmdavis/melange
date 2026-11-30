@@ -27,8 +27,20 @@ import (
 )
 
 func UsrmergeLinter(ctx context.Context, _ *config.Configuration, _ string, fsys fs.FS) error {
+	return lintUsrmergeDirs(ctx, fsys, "sbin", "bin", "usr/sbin", "lib", "lib64")
+}
+
+// UsrLib64Linter reports paths under usr/lib64, which is a symlink to
+// usr/lib on a merged-usr system.
+func UsrLib64Linter(ctx context.Context, _ *config.Configuration, _ string, fsys fs.FS) error {
+	return lintUsrmergeDirs(ctx, fsys, "usr/lib64")
+}
+
+// lintUsrmergeDirs returns a structured error listing every path in fsys
+// that is one of dirs or lies under one of them. Each dir must be at the top
+// level or directly under usr.
+func lintUsrmergeDirs(ctx context.Context, fsys fs.FS, dirs ...string) error {
 	paths := []string{}
-	dirs := []string{"sbin", "bin", "usr/sbin", "lib", "lib64"}
 
 	pathInDir := func(path string, dirs ...string) bool {
 		for _, d := range dirs {
